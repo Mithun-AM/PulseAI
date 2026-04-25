@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login - ECG Platform{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center px-6">
+    <div class="w-full max-w-md will-animate animate-scale-in">
+        <!-- Logo -->
+        <div class="text-center mb-10">
+            <div
+                class="w-14 h-14 flex items-center justify-center rounded-xl bg-slate-900 text-white mx-auto mb-4 animate-float">
+                <span class="material-symbols-outlined !text-3xl">pulmonology</span>
+            </div>
+            <h1 class="font-display text-3xl font-bold text-slate-900">Admin Portal</h1>
+            <p class="text-slate-500 text-sm mt-2">Sign in to manage ECG analyses</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="bg-white rounded-2xl border border-primary/40 p-8 shadow-sm card-hover">
+            {% if error %}
+            <div class="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-lg mb-6">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="POST" action="/admin/login" class="space-y-6">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Username</label>
+                    <input type="text" name="username" required
+                        class="w-full h-12 px-4 rounded-lg border border-primary/40 bg-background-light focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-all text-sm"
+                        placeholder="Enter username" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Password</label>
+                    <input type="password" name="password" required
+                        class="w-full h-12 px-4 rounded-lg border border-primary/40 bg-background-light focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-all text-sm"
+                        placeholder="Enter password" />
+                </div>
+                <button type="submit"
+                    class="w-full h-12 btn btn-primary text-white rounded-lg font-bold text-sm flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-lg">login</span>
+                    Sign In
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <a href="/" class="text-xs text-slate-400 hover:text-slate-600 transition-colors">← Back to Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

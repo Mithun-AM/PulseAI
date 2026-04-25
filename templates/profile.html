@@ -1,0 +1,530 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.name }} — PulseAI Profile{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .orb-1 {
+        animation: orbFloat1 8s ease-in-out infinite, morphBlob1 12s ease-in-out infinite;
+    }
+
+    .orb-2 {
+        animation: orbFloat2 9s ease-in-out infinite, morphBlob2 14s ease-in-out infinite;
+    }
+
+    .orb-3 {
+        animation: orbFloat3 7s ease-in-out infinite, morphBlob3 10s ease-in-out infinite;
+    }
+
+    .orb-4 {
+        animation: orbFloat4 10s ease-in-out infinite;
+    }
+
+    .orb-5 {
+        animation: orbFloat5 8s ease-in-out infinite;
+    }
+
+    .orb-ring-1 {
+        animation: ringRotate1 20s linear infinite, orbFloat3 12s ease-in-out infinite;
+    }
+
+    .orb-ring-2 {
+        animation: ringRotate2 25s linear infinite, orbFloat5 10s ease-in-out infinite;
+    }
+
+    @keyframes orbFloat1 {
+
+        0%,
+        100% {
+            transform: translateY(0) translateX(0) rotateX(0) rotateY(0);
+        }
+
+        25% {
+            transform: translateY(-20px) translateX(12px) rotateX(4deg) rotateY(-3deg);
+        }
+
+        50% {
+            transform: translateY(-10px) translateX(-8px) rotateX(-3deg) rotateY(4deg);
+        }
+
+        75% {
+            transform: translateY(-25px) translateX(5px) rotateX(3deg) rotateY(-2deg);
+        }
+    }
+
+    @keyframes orbFloat2 {
+
+        0%,
+        100% {
+            transform: translateY(0) translateX(0);
+        }
+
+        30% {
+            transform: translateY(-22px) translateX(-14px) rotateX(3deg);
+        }
+
+        60% {
+            transform: translateY(-6px) translateX(10px) rotateY(-3deg);
+        }
+    }
+
+    @keyframes orbFloat3 {
+
+        0%,
+        100% {
+            transform: translateY(0) translateX(0);
+        }
+
+        50% {
+            transform: translateY(-16px) translateX(14px);
+        }
+    }
+
+    @keyframes orbFloat4 {
+
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        35% {
+            transform: translateY(-14px) translateX(-8px);
+        }
+
+        70% {
+            transform: translateY(-22px) translateX(6px);
+        }
+    }
+
+    @keyframes orbFloat5 {
+
+        0%,
+        100% {
+            transform: translateY(0) translateX(0);
+        }
+
+        50% {
+            transform: translateY(-10px) translateX(-10px);
+        }
+    }
+
+    @keyframes morphBlob1 {
+
+        0%,
+        100% {
+            border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
+        }
+
+        25% {
+            border-radius: 45% 55% 60% 40% / 55% 45% 50% 50%;
+        }
+
+        50% {
+            border-radius: 55% 45% 40% 60% / 45% 55% 55% 45%;
+        }
+
+        75% {
+            border-radius: 40% 60% 50% 50% / 60% 40% 45% 55%;
+        }
+    }
+
+    @keyframes morphBlob2 {
+
+        0%,
+        100% {
+            border-radius: 45% 55% 50% 50% / 55% 45% 55% 45%;
+        }
+
+        33% {
+            border-radius: 55% 45% 45% 55% / 45% 55% 50% 50%;
+        }
+
+        66% {
+            border-radius: 50% 50% 55% 45% / 50% 50% 45% 55%;
+        }
+    }
+
+    @keyframes morphBlob3 {
+
+        0%,
+        100% {
+            border-radius: 50% 50% 45% 55% / 55% 50% 50% 45%;
+        }
+
+        50% {
+            border-radius: 45% 55% 55% 45% / 45% 55% 45% 55%;
+        }
+    }
+
+    @keyframes ringRotate1 {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes ringRotate2 {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(-360deg);
+        }
+    }
+
+    @media (max-width: 480px) {
+
+        .orb-4,
+        .orb-5,
+        .orb-ring-2 {
+            display: none;
+        }
+
+        .orb-1 {
+            width: 160px !important;
+            height: 160px !important;
+        }
+
+        .orb-2 {
+            width: 120px !important;
+            height: 120px !important;
+        }
+
+        .orb-3 {
+            width: 90px !important;
+            height: 90px !important;
+        }
+
+        #particleCanvas {
+            display: none;
+        }
+    }
+
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    }
+
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-family: 'Eb Garamond', serif;
+        font-size: 32px;
+        font-weight: 700;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen relative overflow-hidden" style="background: #f7f7f7;">
+
+    <!-- 3D Interactive Background -->
+    <div id="heroScene" class="absolute inset-0 z-0 pointer-events-none"
+        style="perspective: 1200px; perspective-origin: 50% 50%;">
+        <div style="position:absolute;inset:0;background:
+            radial-gradient(ellipse 600px 400px at 15% 20%, rgba(99,202,220,0.08), transparent),
+            radial-gradient(ellipse 500px 500px at 85% 70%, rgba(139,92,246,0.06), transparent),
+            radial-gradient(ellipse 400px 300px at 50% 90%, rgba(251,146,60,0.05), transparent);
+        "></div>
+
+        <div class="orb orb-1" style="position: absolute; top: 8%; left: 5%; width: 260px; height: 260px;
+            border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
+            background: linear-gradient(135deg, rgba(99,202,220,0.25), rgba(56,189,248,0.15), rgba(255,255,255,0.5));
+            box-shadow: 0 30px 80px rgba(99,202,220,0.15), inset 0 -10px 30px rgba(0,0,0,0.03), 0 0 0 1px rgba(255,255,255,0.5);
+            backdrop-filter: blur(20px); transform-style: preserve-3d; transition: transform 0.15s ease-out;">
+            <div
+                style="position:absolute;top:15%;left:18%;width:50%;height:32%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,0.85),transparent);">
+            </div>
+        </div>
+
+        <div class="orb orb-2" style="position: absolute; top: 55%; right: 4%; width: 220px; height: 220px;
+            border-radius: 45% 55% 50% 50% / 55% 45% 55% 45%;
+            background: linear-gradient(150deg, rgba(139,92,246,0.2), rgba(99,102,241,0.12), rgba(255,255,255,0.45));
+            box-shadow: 0 25px 70px rgba(139,92,246,0.12), inset 0 -8px 24px rgba(0,0,0,0.03), 0 0 0 1px rgba(255,255,255,0.4);
+            backdrop-filter: blur(18px); transform-style: preserve-3d; transition: transform 0.15s ease-out;">
+        </div>
+
+        <div class="orb orb-3" style="position: absolute; top: 20%; right: 12%; width: 150px; height: 150px;
+            border-radius: 50% 50% 45% 55% / 55% 50% 50% 45%;
+            background: linear-gradient(135deg, rgba(251,146,60,0.15), rgba(244,114,182,0.12), rgba(255,255,255,0.5));
+            box-shadow: 0 18px 50px rgba(251,146,60,0.1);
+            backdrop-filter: blur(14px); transform-style: preserve-3d; transition: transform 0.15s ease-out;">
+        </div>
+
+        <div class="orb orb-4" style="position: absolute; bottom: 18%; left: 15%; width: 100px; height: 100px; border-radius: 55% 45% 50% 50%;
+            background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(99,202,220,0.1), rgba(255,255,255,0.4));
+            box-shadow: 0 14px 35px rgba(56,189,248,0.08);
+            transform-style: preserve-3d; transition: transform 0.15s ease-out;"></div>
+
+        <div class="orb orb-5" style="position: absolute; top: 42%; left: 48%; width: 70px; height: 70px; border-radius: 50% 45% 55% 50%;
+            background: linear-gradient(135deg, rgba(167,139,250,0.15), rgba(255,255,255,0.4));
+            transform-style: preserve-3d; transition: transform 0.15s ease-out;"></div>
+
+        <div class="orb orb-ring-1" style="position: absolute; top: 30%; left: 25%; width: 180px; height: 180px;
+            border-radius: 50%; border: 1.5px dashed rgba(99,202,220,0.15);
+            transform-style: preserve-3d; transition: transform 0.15s ease-out;"></div>
+        <div class="orb orb-ring-2" style="position: absolute; top: 50%; right: 20%; width: 120px; height: 120px;
+            border-radius: 50%; border: 1.5px dashed rgba(139,92,246,0.12);
+            transform-style: preserve-3d; transition: transform 0.15s ease-out;"></div>
+
+        <canvas id="particleCanvas" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>
+    </div>
+
+    <!-- Sticky Navigation Bar -->
+    <header class="sticky top-0 z-50 glass-panel border-b border-slate-200/50">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-3 group">
+                <div
+                    class="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-900 text-white transition-transform group-hover:scale-105">
+                    <span class="material-symbols-outlined !text-2xl">pulmonology</span>
+                </div>
+                <h2 class="font-display text-xl font-bold tracking-tight text-slate-900">PulseAI</h2>
+            </a>
+            <nav class="hidden md:flex items-center gap-8">
+                <a class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors" href="/">Home</a>
+                <a class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors"
+                    href="/analyse">Analyze ECG</a>
+                <a class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors"
+                    href="/results">Results</a>
+                <a class="text-sm font-bold text-slate-900 border-b-2 border-slate-900 pb-0.5"
+                    href="/profile">Profile</a>
+            </nav>
+            <div class="flex items-center gap-3">
+                <a href="/logout"
+                    class="flex h-9 px-4 items-center gap-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50 transition-all">
+                    <span class="material-symbols-outlined text-lg">logout</span>
+                    <span class="hidden sm:inline">Logout</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-6 py-12 relative z-10">
+        <!-- Profile Card -->
+        <div class="glass-panel rounded-2xl p-8 md:p-10 mb-10 will-animate animate-fade-in-up">
+            <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
+                <!-- Avatar -->
+                <div class="profile-avatar shrink-0">
+                    {{ user.name[0]|upper }}
+                </div>
+
+                <!-- Info -->
+                <div class="flex-1 text-center md:text-left">
+                    <h1 class="font-display text-3xl md:text-4xl font-bold text-slate-900 mb-1">{{ user.name }}</h1>
+                    <p class="text-slate-500 text-sm mb-6">Member since {{ user.created_at.strftime('%B %Y') if
+                        user.created_at else 'N/A' }}</p>
+
+                    <div class="flex flex-wrap justify-center md:justify-start gap-4">
+                        <div class="flex items-center gap-2 bg-white/80 border border-slate-200 px-4 py-2.5 rounded-xl">
+                            <span class="material-symbols-outlined text-slate-400 text-lg">mail</span>
+                            <span class="text-sm font-medium text-slate-700">{{ user.email }}</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-white/80 border border-slate-200 px-4 py-2.5 rounded-xl">
+                            <span class="material-symbols-outlined text-slate-400 text-lg">phone</span>
+                            <span class="text-sm font-medium text-slate-700">{{ user.phone }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="flex gap-6 shrink-0">
+                    <div class="text-center">
+                        <p class="text-3xl font-display font-bold text-slate-900">{{ analyses|length }}</p>
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-1">Tests</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-3xl font-display font-bold text-green-600">
+                            {{ analyses|selectattr('status', 'equalto', 'completed')|list|length }}
+                        </p>
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-1">Completed</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis History -->
+        <div class="mb-8 will-animate animate-fade-in-up delay-100">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="font-display text-2xl font-bold text-slate-900">Your Analysis History</h2>
+                <a href="/analyse"
+                    class="flex h-10 px-5 items-center gap-2 rounded-lg bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition-all transform hover:-translate-y-0.5 shadow-lg">
+                    <span class="material-symbols-outlined text-lg">add</span>
+                    New Analysis
+                </a>
+            </div>
+
+            {% if analyses %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for a in analyses %}
+                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden card-hover transition-all duration-300 will-animate animate-fade-in-up"
+                    style="animation-delay: {{ loop.index0 * 50 }}ms" id="analysis-card-{{ a.id }}">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full
+                                {% if a.status == 'completed' %}bg-green-50 text-green-700
+                                {% elif a.status == 'failed' %}bg-red-50 text-red-700
+                                {% else %}bg-amber-50 text-amber-700{% endif %}">
+                                {{ a.status }}
+                            </span>
+                            <span class="text-[10px] text-slate-400">#{{ a.id }}</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-900 mb-1 truncate" title="{{ a.original_filename }}">{{
+                            a.original_filename }}</h3>
+                        <p class="text-2xl font-display font-bold mb-1">{{ a.classification or '--' }}</p>
+
+                        {% if a.confidence %}
+                        <div class="flex items-center gap-3 mt-4">
+                            <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-slate-900 rounded-full" style="width: {{ a.confidence }}%"></div>
+                            </div>
+                            <span class="text-xs font-bold">{{ a.confidence }}%</span>
+                        </div>
+                        {% endif %}
+
+
+                    </div>
+
+                    <!-- Share Buttons -->
+                    <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-[10px] text-slate-400">{{ a.created_at.strftime('%b %d, %Y') if a.created_at
+                            else '--' }}</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="shareEmail({{ a.id }}, '{{ user.email }}')" title="Share via Email"
+                                class="w-7 h-7 flex items-center justify-center rounded-md hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition-colors">
+                                <span class="material-symbols-outlined" style="font-size: 16px">mail</span>
+                            </button>
+                            <button onclick="shareWhatsApp({{ a.id }}, '{{ user.phone }}')" title="Share via WhatsApp"
+                                class="w-7 h-7 flex items-center justify-center rounded-md hover:bg-green-100 text-slate-500 hover:text-green-600 transition-colors">
+                                <span class="material-symbols-outlined" style="font-size: 16px">chat</span>
+                            </button>
+
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-20 glass-panel rounded-2xl">
+                <span class="material-symbols-outlined text-6xl text-slate-200 mb-4 block">folder_off</span>
+                <h3 class="text-xl font-bold text-slate-400 mb-2">No analyses yet</h3>
+                <p class="text-sm text-slate-400 mb-6">Upload an ECG image to get your first analysis.</p>
+                <a href="/analyse"
+                    class="inline-flex h-10 px-6 items-center justify-center gap-2 rounded-lg bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition-all">
+                    <span class="material-symbols-outlined text-lg">upload_file</span>
+                    Analyze ECG
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Share via Email
+    function shareEmail(analysisId, userEmail) {
+        fetch('/api/share-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ analysis_id: analysisId, email: userEmail })
+        })
+            .then(r => r.json())
+            .then(data => {
+                window.open(data.mailto, '_blank');
+            })
+            .catch(err => console.error('Email share error:', err));
+    }
+
+    // Share via WhatsApp
+    function shareWhatsApp(analysisId, phone) {
+        fetch('/api/share-whatsapp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ analysis_id: analysisId, phone: phone })
+        })
+            .then(r => r.json())
+            .then(data => {
+                window.open(data.whatsapp_url, '_blank');
+            })
+            .catch(err => console.error('WhatsApp share error:', err));
+    }
+
+
+
+    // Orb Parallax
+    (function () {
+        var scene = document.getElementById('heroScene');
+        if (!scene) return;
+        var orbs = scene.querySelectorAll('.orb');
+        var depths = [0.9, 0.7, 1.0, 0.5, 0.6, 0.4, 0.5];
+        var mouseX = 0, mouseY = 0, currentX = 0, currentY = 0, ticking = false;
+
+        document.addEventListener('mousemove', function (e) {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+            if (!ticking) { ticking = true; requestAnimationFrame(updateOrbs); }
+        });
+
+        function updateOrbs() {
+            currentX += (mouseX - currentX) * 0.06;
+            currentY += (mouseY - currentY) * 0.06;
+            for (var i = 0; i < orbs.length; i++) {
+                var d = depths[i] || 0.4;
+                orbs[i].style.transform = 'translateX(' + (currentX * 30 * d) + 'px) translateY(' + (currentY * 22 * d) + 'px) rotateX(' + (-currentY * 12 * d) + 'deg) rotateY(' + (currentX * 18 * d) + 'deg) scale(' + (1 + Math.abs(currentX * currentY) * 0.04 * d) + ')';
+                orbs[i].style.animationPlayState = 'paused';
+            }
+            if (Math.abs(mouseX - currentX) > 0.001 || Math.abs(mouseY - currentY) > 0.001) {
+                requestAnimationFrame(updateOrbs);
+            } else {
+                ticking = false;
+                for (var j = 0; j < orbs.length; j++) { orbs[j].style.transform = ''; orbs[j].style.animationPlayState = ''; }
+            }
+        }
+
+        // Particle System
+        var canvas = document.getElementById('particleCanvas');
+        if (!canvas || window.innerWidth < 480) return;
+        var ctx = canvas.getContext('2d');
+        var W, H, particles = [];
+        var COLORS = ['99,202,220', '139,92,246', '251,146,60', '244,114,182'];
+        function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; }
+        resize(); window.addEventListener('resize', resize);
+        for (var k = 0; k < 35; k++) {
+            particles.push({
+                x: Math.random() * (W || 1000), y: Math.random() * (H || 800), r: Math.random() * 2.5 + 1,
+                vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+                color: COLORS[Math.floor(Math.random() * COLORS.length)], alpha: Math.random() * 0.25 + 0.08
+            });
+        }
+        function drawParticles() {
+            ctx.clearRect(0, 0, W, H);
+            for (var i = 0; i < particles.length; i++) {
+                var p = particles[i]; p.x += p.vx + currentX * 0.3; p.y += p.vy + currentY * 0.2;
+                if (p.x < -5) p.x = W + 5; if (p.x > W + 5) p.x = -5;
+                if (p.y < -5) p.y = H + 5; if (p.y > H + 5) p.y = -5;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(' + p.color + ',' + p.alpha + ')'; ctx.fill();
+            }
+            requestAnimationFrame(drawParticles);
+        }
+        drawParticles();
+    })();
+</script>
+{% endblock %}

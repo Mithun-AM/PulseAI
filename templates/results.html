@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Results - PulseAI{% endblock %}
+
+{% block content %}
+<!-- Sticky Navigation Bar -->
+<header
+    class="flex items-center justify-between border-b border-slate-200 px-6 bg-white/80 backdrop-blur-md sticky top-0 z-50 will-animate animate-fade-in-down">
+    <div class="max-w-7xl w-full mx-auto flex items-center justify-between h-16">
+        <a href="/" class="flex items-center gap-3 group">
+            <div
+                class="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-900 text-white transition-transform group-hover:scale-105">
+                <span class="material-symbols-outlined !text-2xl">pulmonology</span>
+            </div>
+            <h2 class="font-display text-xl font-bold tracking-tight">PulseAI</h2>
+        </a>
+        <nav class="hidden md:flex items-center gap-8">
+            <a class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors" href="/">Home</a>
+            <a class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors" href="/analyse">Analyze
+                ECG</a>
+            <a class="text-sm font-bold text-slate-900 border-b-2 border-slate-900 pb-0.5" href="/results">Results</a>
+            <a class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors" href="/about">About
+                Project</a>
+        </nav>
+        <div class="flex items-center gap-3">
+            {% if current_user %}
+            <a href="/profile"
+                class="flex h-10 px-4 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50 transition-all">
+                <span class="material-symbols-outlined text-lg">person</span>
+                <span class="hidden sm:inline">{{ current_user.name.split()[0] }}</span>
+            </a>
+            <a href="/logout"
+                class="flex h-10 px-3 items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-all"
+                title="Logout">
+                <span class="material-symbols-outlined text-lg">logout</span>
+            </a>
+            {% else %}
+            <a href="/login"
+                class="flex h-10 px-5 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50 transition-all">
+                <span class="material-symbols-outlined text-lg">login</span>
+                Login
+            </a>
+            {% endif %}
+            <a href="/analyse"
+                class="flex h-10 px-5 items-center justify-center gap-2 rounded-lg btn btn-primary text-white text-sm font-bold">
+                <span class="material-symbols-outlined text-lg">upload_file</span>
+                Upload ECG
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="relative max-w-6xl mx-auto px-6 py-10 min-h-[calc(100vh-64px)]">
+    <!-- Background -->
+    <div class="absolute top-20 right-[-100px] size-[400px] border border-slate-100 rounded-full"></div>
+    <div class="absolute bottom-32 left-[-60px] size-[300px] border border-slate-100 rounded-full"></div>
+
+    <div class="relative z-10">
+        <!-- Page Header -->
+        <div class="max-w-2xl mb-10 will-animate animate-fade-in-up delay-100">
+            <h1 class="font-display text-4xl font-bold mb-2">Analysis History</h1>
+            <p class="text-slate-500 text-lg">View all past ECG analysis results in one place.</p>
+        </div>
+
+        <!-- Filter / Search Bar -->
+        <div
+            class="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-8 will-animate animate-fade-in-up delay-200">
+            <div class="flex-1 relative">
+                <span
+                    class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+                <input type="text" id="searchInput" placeholder="Search by filename or classification..."
+                    class="w-full h-11 pl-10 pr-4 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-all" />
+            </div>
+            <select id="statusFilter"
+                class="h-11 px-4 rounded-lg border border-slate-200 bg-white text-sm font-medium focus:outline-none focus:border-slate-900 transition-all">
+                <option value="all">All Statuses</option>
+                <option value="completed">Completed</option>
+                <option value="processing">Processing</option>
+                <option value="failed">Failed</option>
+            </select>
+        </div>
+
+        <!-- Results Grid -->
+        <div id="resultsGrid"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 will-animate animate-fade-in-up delay-300">
+            <!-- Cards rendered by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-20">
+            <span class="material-symbols-outlined text-6xl text-slate-200 mb-4 block">folder_off</span>
+            <h3 class="text-xl font-bold text-slate-400 mb-2">No results yet</h3>
+            <p class="text-sm text-slate-400 mb-6">Upload an ECG image to get your first analysis.</p>
+            <a href="/analyse"
+                class="inline-flex h-10 px-6 items-center justify-center gap-2 rounded-lg btn btn-primary text-white text-sm font-bold">
+                <span class="material-symbols-outlined text-lg">upload_file</span>
+                Analyze ECG
+            </a>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="text-center py-20">
+            <div class="w-8 h-8 border-2 border-slate-200 border-t-slate-900 rounded-full animate-spin mx-auto mb-4">
+            </div>
+            <p class="text-sm text-slate-400">Loading results...</p>
+        </div>
+    </div>
+</main>
+
+<script>
+    // Global User Info (injected by Jinja)
+    const currentUserEmail = "{{ current_user.email if current_user else '' }}";
+    const currentUserPhone = "{{ current_user.phone if current_user else '' }}";
+
+    // Global Share Functions
+    function shareEmail(analysisId) {
+        fetch('/api/share-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ analysis_id: analysisId, email: currentUserEmail })
+        })
+            .then(r => r.json())
+            .then(data => { window.open(data.mailto, '_blank'); })
+            .catch(err => console.error('Email share error:', err));
+    }
+
+    function shareWhatsApp(analysisId) {
+        fetch('/api/share-whatsapp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ analysis_id: analysisId, phone: currentUserPhone })
+        })
+            .then(r => r.json())
+            .then(data => { window.open(data.whatsapp_url, '_blank'); })
+            .catch(err => console.error('WhatsApp share error:', err));
+    }
+
+
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const grid = document.getElementById('resultsGrid');
+        const emptyState = document.getElementById('emptyState');
+        const loadingState = document.getElementById('loadingState');
+        const searchInput = document.getElementById('searchInput');
+        const statusFilter = document.getElementById('statusFilter');
+        let allAnalyses = [];
+
+        // Fetch analyses
+        fetch('/api/results')
+            .then(res => res.json())
+            .then(data => {
+                allAnalyses = data;
+                loadingState.classList.add('hidden');
+                renderResults(data);
+            })
+            .catch(err => {
+                console.error(err);
+                loadingState.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            });
+
+        // Search & filter
+        searchInput.addEventListener('input', filterResults);
+        statusFilter.addEventListener('change', filterResults);
+
+        function filterResults() {
+            const query = searchInput.value.toLowerCase();
+            const status = statusFilter.value;
+            const filtered = allAnalyses.filter(a => {
+                const matchesSearch = !query ||
+                    a.original_filename.toLowerCase().includes(query) ||
+                    (a.classification && a.classification.toLowerCase().includes(query));
+                const matchesStatus = status === 'all' || a.status === status;
+                return matchesSearch && matchesStatus;
+            });
+            renderResults(filtered);
+        }
+
+        function renderResults(analyses) {
+            if (analyses.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = analyses.map((a, i) => `
+            <div id="analysis-card-${a.id}" class="bg-white rounded-xl border border-slate-200 overflow-hidden card-hover transition-all duration-300"
+                 style="animation: fadeInUp 0.4s ease-out ${i * 0.05}s both">
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full
+                            ${a.status === 'completed' ? 'bg-green-50 text-green-700' :
+                    a.status === 'failed' ? 'bg-red-50 text-red-700' :
+                        'bg-amber-50 text-amber-700'}">
+                            ${a.status}
+                        </span>
+                        <span class="text-[10px] text-slate-400">#${a.id}</span>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-900 mb-1 truncate" title="${a.original_filename}">${a.original_filename}</h3>
+                    <p class="text-2xl font-display font-bold mb-1">${a.classification || '--'}</p>
+                    ` : ''}
+
+                </div>
+                <!-- Action Buttons -->
+                <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-[10px] text-slate-400">${a.created_at || '--'}</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="shareEmail(${a.id})" title="Share via Email"
+                                class="w-7 h-7 flex items-center justify-center rounded-md hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition-colors">
+                            <span class="material-symbols-outlined" style="font-size: 16px">mail</span>
+                        </button>
+                        <button onclick="shareWhatsApp(${a.id})" title="Share via WhatsApp"
+                                class="w-7 h-7 flex items-center justify-center rounded-md hover:bg-green-100 text-slate-500 hover:text-green-600 transition-colors">
+                            <span class="material-symbols-outlined" style="font-size: 16px">chat</span>
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        }
+    });
+</script>
+{% endblock %}

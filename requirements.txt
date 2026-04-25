@@ -1,0 +1,17 @@
+Flask==3.1.2
+Flask-SQLAlchemy==3.1.1
+Pillow==12.1.0
+numpy==2.4.2
+Werkzeug==3.1.5
+torch
+scipy
+opencv-python
+pandas
+matplotlib
+langchain-groq
+langchain-core
+python-dotenv
+pytest
+fpdf2
+twilio
+supabase==2.11.0

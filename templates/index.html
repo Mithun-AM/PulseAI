@@ -1,0 +1,799 @@
+﻿{% extends "base.html" %}
+
+{% block title %}PulseAI - Hybrid Deep Learning for ECG Analysis{% endblock %}
+
+{% block content %}
+<!-- Sticky Navigation Bar -->
+<header
+    class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-slate-200 will-animate animate-fade-in-down">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-3 group">
+            <div
+                class="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-900 text-white transition-transform group-hover:scale-105">
+                <span class="material-symbols-outlined !text-2xl">pulmonology</span>
+            </div>
+            <h2 class="font-display text-xl font-bold tracking-tight text-slate-900">PulseAI</h2>
+        </a>
+        <nav class="hidden md:flex items-center gap-8">
+            <a class="text-sm font-bold text-slate-900 border-b-2 border-slate-900 pb-0.5" href="/">Home</a>
+            <a class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors" href="/analyse">Analyze
+                ECG</a>
+            <a class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors"
+                href="/results">Results</a>
+            <a class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors" href="/about">About
+                Project</a>
+        </nav>
+        <div class="flex items-center gap-3">
+            {% if current_user %}
+            <a href="/profile"
+                class="flex h-10 px-4 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50 transition-all">
+                <span class="material-symbols-outlined text-lg">person</span>
+                <span class="hidden sm:inline">{{ current_user.name.split()[0] }}</span>
+            </a>
+            <a href="/logout"
+                class="flex h-10 px-3 items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-all"
+                title="Logout">
+                <span class="material-symbols-outlined text-lg">logout</span>
+            </a>
+            {% else %}
+            <a href="/login"
+                class="flex h-10 px-5 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50 transition-all">
+                <span class="material-symbols-outlined text-lg">login</span>
+                Login
+            </a>
+            {% endif %}
+            <a href="/analyse"
+                class="flex h-10 px-5 items-center justify-center gap-2 rounded-lg btn btn-primary text-white text-sm font-bold">
+                <span class="material-symbols-outlined text-lg">upload_file</span>
+                Upload ECG
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="relative pt-20 overflow-hidden">
+    <!-- 3D Interactive Hero Background -->
+    <div id="heroScene" class="absolute inset-0 -z-10 pointer-events-none"
+        style="perspective: 1200px; perspective-origin: 50% 50%;">
+
+        <!-- Gradient Mesh Background -->
+        <div style="position:absolute;inset:0;background:
+            radial-gradient(ellipse 600px 400px at 15% 20%, rgba(99,202,220,0.08), transparent),
+            radial-gradient(ellipse 500px 500px at 85% 70%, rgba(139,92,246,0.06), transparent),
+            radial-gradient(ellipse 400px 300px at 50% 90%, rgba(251,146,60,0.05), transparent);
+        "></div>
+
+        <!-- Large Teal-Blue Blob -->
+        <div class="orb orb-1" style="
+            position: absolute; top: 8%; left: 5%;
+            width: 260px; height: 260px;
+            border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
+            background: linear-gradient(135deg, rgba(99,202,220,0.25), rgba(56,189,248,0.15), rgba(255,255,255,0.5));
+            box-shadow: 0 30px 80px rgba(99,202,220,0.15), inset 0 -10px 30px rgba(0,0,0,0.03), 0 0 0 1px rgba(255,255,255,0.5);
+            backdrop-filter: blur(20px);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out;
+        ">
+            <div
+                style="position:absolute;top:15%;left:18%;width:50%;height:32%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,0.85),transparent);">
+            </div>
+            <!-- Glow Halo -->
+            <div
+                style="position:absolute;inset:-20px;border-radius:inherit;background:radial-gradient(circle,rgba(99,202,220,0.12),transparent 70%);">
+            </div>
+        </div>
+
+        <!-- Indigo-Purple Blob -->
+        <div class="orb orb-2" style="
+            position: absolute; top: 55%; right: 4%;
+            width: 220px; height: 220px;
+            border-radius: 45% 55% 50% 50% / 55% 45% 55% 45%;
+            background: linear-gradient(150deg, rgba(139,92,246,0.2), rgba(99,102,241,0.12), rgba(255,255,255,0.45));
+            box-shadow: 0 25px 70px rgba(139,92,246,0.12), inset 0 -8px 24px rgba(0,0,0,0.03), 0 0 0 1px rgba(255,255,255,0.4);
+            backdrop-filter: blur(18px);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out;
+        ">
+            <div
+                style="position:absolute;top:14%;left:20%;width:42%;height:28%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,0.8),transparent);">
+            </div>
+            <!-- Glow Halo -->
+            <div
+                style="position:absolute;inset:-16px;border-radius:inherit;background:radial-gradient(circle,rgba(139,92,246,0.1),transparent 70%);">
+            </div>
+        </div>
+
+        <!-- Rose-Warm Blob -->
+        <div class="orb orb-3" style="
+            position: absolute; top: 20%; right: 12%;
+            width: 150px; height: 150px;
+            border-radius: 50% 50% 45% 55% / 55% 50% 50% 45%;
+            background: linear-gradient(135deg, rgba(251,146,60,0.15), rgba(244,114,182,0.12), rgba(255,255,255,0.5));
+            box-shadow: 0 18px 50px rgba(251,146,60,0.1), inset 0 -5px 16px rgba(0,0,0,0.02), 0 0 0 1px rgba(255,255,255,0.4);
+            backdrop-filter: blur(14px);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out;
+        ">
+            <div
+                style="position:absolute;top:15%;left:22%;width:40%;height:26%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,0.75),transparent);">
+            </div>
+        </div>
+
+        <!-- Small Cool Blob -->
+        <div class="orb orb-4" style="
+            position: absolute; bottom: 18%; left: 15%;
+            width: 100px; height: 100px;
+            border-radius: 55% 45% 50% 50%;
+            background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(99,202,220,0.1), rgba(255,255,255,0.4));
+            box-shadow: 0 14px 35px rgba(56,189,248,0.08), 0 0 0 1px rgba(255,255,255,0.3);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out;
+        "></div>
+
+        <!-- Tiny Accent Blob -->
+        <div class="orb orb-5" style="
+            position: absolute; top: 42%; left: 48%;
+            width: 70px; height: 70px;
+            border-radius: 50% 45% 55% 50%;
+            background: linear-gradient(135deg, rgba(167,139,250,0.15), rgba(255,255,255,0.4));
+            box-shadow: 0 10px 25px rgba(167,139,250,0.06), 0 0 0 1px rgba(255,255,255,0.25);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out;
+        "></div>
+
+        <!-- Extra Tiny Blob -->
+        <div class="orb orb-6" style="
+            position: absolute; top: 70%; left: 40%;
+            width: 45px; height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(244,114,182,0.12), rgba(255,255,255,0.3));
+            box-shadow: 0 8px 20px rgba(244,114,182,0.06);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out;
+        "></div>
+
+        <!-- Floating Rings -->
+        <div class="orb orb-ring-1" style="
+            position: absolute; top: 30%; left: 25%;
+            width: 180px; height: 180px;
+            border-radius: 50%;
+            border: 1.5px dashed rgba(99,202,220,0.15);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out;
+        "></div>
+        <div class="orb orb-ring-2" style="
+            position: absolute; top: 50%; right: 20%;
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            border: 1.5px dashed rgba(139,92,246,0.12);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out;
+        "></div>
+        <div class="orb orb-ring-3" style="
+            position: absolute; bottom: 25%; right: 35%;
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            border: 1px solid rgba(251,146,60,0.08);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out;
+        "></div>
+
+        <!-- Particle Canvas -->
+        <canvas id="particleCanvas" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>
+
+        <!-- Animated ECG Pulse Line -->
+        <svg class="absolute bottom-[18%] left-0 w-full h-24 opacity-[0.05]" viewBox="0 0 1200 80"
+            preserveAspectRatio="none">
+            <defs>
+                <linearGradient id="ecgGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#63cadc" />
+                    <stop offset="50%" stop-color="#8b5cf6" />
+                    <stop offset="100%" stop-color="#fb923c" />
+                </linearGradient>
+            </defs>
+            <path
+                d="M0,40 L200,40 L230,40 L240,15 L250,65 L260,10 L270,70 L280,35 L290,40 L500,40 L530,40 L540,20 L550,60 L560,5 L570,75 L580,30 L590,40 L800,40 L830,40 L840,18 L850,62 L860,8 L870,72 L880,32 L890,40 L1200,40"
+                fill="none" stroke="url(#ecgGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <animate attributeName="stroke-dashoffset" from="2400" to="0" dur="3s" repeatCount="indefinite" />
+                <animate attributeName="stroke-dasharray" values="0,2400;1200,1200;2400,0" dur="3s"
+                    repeatCount="indefinite" />
+            </path>
+        </svg>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="heroSection" class="relative min-h-[85vh] flex flex-col items-center justify-center px-6 text-center"
+        style="pointer-events: auto;">
+        <div
+            class="inline-flex items-center gap-2 bg-slate-100 text-slate-600 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider mb-8 will-animate animate-fade-in delay-200">
+            <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+            Research-Backed AI · DSCE Bengaluru
+        </div>
+        <div class="max-w-4xl mx-auto space-y-6">
+            <h1
+                class="hero-title font-display text-5xl md:text-7xl font-bold leading-tight tracking-tight text-slate-900 will-animate animate-fade-in-up delay-300">
+                Decode Your Heartbeat <br /> <span class="text-slate-500 italic">with One Click</span>
+            </h1>
+            <p
+                class="max-w-2xl mx-auto text-lg md:text-xl text-slate-600 font-light leading-relaxed will-animate animate-fade-in-up delay-400">
+                A hybrid deep learning framework combining U-Net segmentation and Prototypical Networks
+                for accurate ECG waveform analysis and cardiovascular disease detection.
+            </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-4 mt-12 will-animate animate-fade-in-up delay-500">
+            <a href="/analyse"
+                class="min-w-[180px] h-14 rounded-xl btn btn-primary text-white font-bold flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined">upload_file</span>
+                Analyze ECG
+            </a>
+            <a href="/static/researchpaper.pdf" download
+                class="min-w-[180px] h-14 rounded-xl btn btn-secondary text-slate-900 font-bold flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined">download</span>
+                Download Paper
+            </a>
+        </div>
+    </section>
+
+    <!-- How It Works — Pipeline Visualization -->
+    <section class="max-w-7xl mx-auto px-6 py-24 border-t border-slate-200">
+        <div class="text-center mb-16 will-animate animate-fade-in-up">
+            <span class="text-xs uppercase tracking-[0.3em] font-bold text-slate-400">Architecture</span>
+            <h2 class="font-display text-4xl md:text-5xl font-bold text-slate-900 mt-3">Two-Stage Hybrid Pipeline</h2>
+            <p class="text-slate-500 mt-4 max-w-xl mx-auto">Our framework combines waveform segmentation with
+                metric-based meta-learning for interpretable, data-efficient ECG analysis.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Stage 1 -->
+            <div
+                class="relative bg-white rounded-2xl border border-slate-200 p-10 card-hover will-animate animate-fade-in-up delay-100">
+                <div class="absolute -top-4 left-8 bg-slate-900 text-white text-xs font-bold px-4 py-1.5 rounded-full">
+                    Stage 1</div>
+                <div class="w-14 h-14 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 mb-6">
+                    <span class="material-symbols-outlined !text-3xl">image_search</span>
+                </div>
+                <h3 class="font-display text-2xl font-bold mb-3">U-Net Waveform Segmentation</h3>
+                <p class="text-slate-500 leading-relaxed mb-6">
+                    A symmetric encoder–decoder architecture precisely delineates
+                    P-wave, QRS complex, and T-wave boundaries from ECG images. Skip connections preserve
+                    critical morphological features for accurate segmentation.
+                </p>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-slate-500">P-Wave</span>
+                        <span class="font-bold">0.78 Dice</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-blue-500 rounded-full" style="width: 78%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-slate-500">QRS Complex</span>
+                        <span class="font-bold">0.81 Dice</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-blue-600 rounded-full" style="width: 81%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-slate-500">T-Wave</span>
+                        <span class="font-bold">0.79 Dice</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-blue-400 rounded-full" style="width: 79%"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Stage 2 -->
+            <div
+                class="relative bg-white rounded-2xl border border-slate-200 p-10 card-hover will-animate animate-fade-in-up delay-300">
+                <div class="absolute -top-4 left-8 bg-slate-900 text-white text-xs font-bold px-4 py-1.5 rounded-full">
+                    Stage 2</div>
+                <div class="w-14 h-14 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 mb-6">
+                    <span class="material-symbols-outlined !text-3xl">hub</span>
+                </div>
+                <h3 class="font-display text-2xl font-bold mb-3">Prototypical Network Classification</h3>
+                <p class="text-slate-500 leading-relaxed mb-6">
+                    A metric-based meta-learning classifier that creates representative prototypes for each ECG
+                    category.
+                    Classifies by measuring feature similarity in embedding space — no large labeled datasets required.
+                </p>
+                <div class="space-y-3 text-sm">
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                        <span class="text-slate-500">Standard CNN</span>
+                        <div class="flex items-center gap-2">
+                            <div class="w-20 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-slate-400 rounded-full" style="width:57%"></div>
+                            </div>
+                            <span class="font-bold text-slate-400 w-14 text-right">55-60%</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                        <span class="text-slate-500">CNN + LSTM</span>
+                        <div class="flex items-center gap-2">
+                            <div class="w-20 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-slate-400 rounded-full" style="width:65%"></div>
+                            </div>
+                            <span class="font-bold text-slate-400 w-14 text-right">62-68%</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                        <span class="text-slate-500">Transfer Learning</span>
+                        <div class="flex items-center gap-2">
+                            <div class="w-20 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-slate-400 rounded-full" style="width:68%"></div>
+                            </div>
+                            <span class="font-bold text-slate-400 w-14 text-right">65-71%</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-purple-50 rounded-lg border border-purple-200">
+                        <span class="text-purple-700 font-bold">Proposed Model ★</span>
+                        <div class="flex items-center gap-2">
+                            <div class="w-20 h-1.5 bg-purple-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-purple-600 rounded-full" style="width:73%"></div>
+                            </div>
+                            <span class="font-bold text-purple-700 w-14 text-right">70-75%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Research Paper Section -->
+    <section class="max-w-7xl mx-auto px-6 pb-24">
+        <div
+            class="bg-slate-900 rounded-3xl overflow-hidden flex flex-col lg:flex-row card-hover will-animate animate-fade-in-up">
+            <div class="lg:w-3/5 p-12 md:p-16 flex flex-col justify-center">
+                <span class="text-xs uppercase tracking-[0.3em] font-bold text-slate-400 mb-4">Published Research</span>
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-4 leading-tight">
+                    A Meta Learning Approach to ECG Segmentation and CVD Detection using Hybrid Deep Learning Model
+                </h2>
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <span
+                        class="text-[10px] font-bold uppercase tracking-wider px-3 py-1 bg-white/10 text-white/70 rounded-full">ECG</span>
+                    <span
+                        class="text-[10px] font-bold uppercase tracking-wider px-3 py-1 bg-white/10 text-white/70 rounded-full">U-Net</span>
+                    <span
+                        class="text-[10px] font-bold uppercase tracking-wider px-3 py-1 bg-white/10 text-white/70 rounded-full">Prototypical
+                        Networks</span>
+                    <span
+                        class="text-[10px] font-bold uppercase tracking-wider px-3 py-1 bg-white/10 text-white/70 rounded-full">Meta-Learning</span>
+                    <span
+                        class="text-[10px] font-bold uppercase tracking-wider px-3 py-1 bg-white/10 text-white/70 rounded-full">Few-Shot
+                        Learning</span>
+                </div>
+                <p class="text-slate-400 text-sm leading-relaxed mb-8">
+                    By Madhura J, Mithun A M, Mokshith R D, Navdeep C & Nitinraj Gampa —
+                    Dept. of ISE, Dayananda Sagar College of Engineering, Bengaluru, India.
+                </p>
+                <a href="/static/researchpaper.pdf" download
+                    class="self-start flex h-12 px-8 items-center justify-center gap-2 rounded-xl bg-white text-slate-900 text-sm font-bold hover:bg-slate-100 transition-colors">
+                    <span class="material-symbols-outlined text-lg">download</span>
+                    Download Full Paper (PDF)
+                </a>
+            </div>
+            <div class="lg:w-2/5 bg-slate-800 p-10 flex flex-col justify-center gap-6">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Institution</p>
+                    <p class="text-white font-medium">Dayananda Sagar College of Engineering</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Department</p>
+                    <p class="text-white font-medium">Information Science & Engineering</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Key Innovation</p>
+                    <p class="text-white font-medium">Waveform-level segmentation → metric-based classification pipeline
+                    </p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Advantage</p>
+                    <p class="text-white font-medium">Works with limited labeled data; new classes without retraining
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="bg-white py-20 border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-14 will-animate animate-fade-in-up">
+                <span class="text-xs uppercase tracking-[0.3em] font-bold text-slate-400">Research Team</span>
+                <h2 class="font-display text-4xl font-bold text-slate-900 mt-3">The People Behind PulseAI</h2>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-6 will-animate animate-fade-in-up delay-200">
+                <div class="text-center p-6 rounded-xl border border-slate-100 card-hover">
+                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="material-symbols-outlined text-slate-400 !text-3xl">school</span>
+                    </div>
+                    <h4 class="text-sm font-bold">Madhura J</h4>
+                    <p class="text-[10px] text-slate-400 mt-1">Associate Professor<br />Guide & Mentor</p>
+                </div>
+                <div class="text-center p-6 rounded-xl border border-slate-100 card-hover">
+                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="material-symbols-outlined text-slate-400 !text-3xl">person</span>
+                    </div>
+                    <h4 class="text-sm font-bold">Mithun A M</h4>
+                    <p class="text-[10px] text-slate-400 mt-1">Dept. of ISE<br />1DS22IS084</p>
+                </div>
+                <div class="text-center p-6 rounded-xl border border-slate-100 card-hover">
+                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="material-symbols-outlined text-slate-400 !text-3xl">person</span>
+                    </div>
+                    <h4 class="text-sm font-bold">Mokshith R D</h4>
+                    <p class="text-[10px] text-slate-400 mt-1">Dept. of ISE<br />1DS22IS089</p>
+                </div>
+                <div class="text-center p-6 rounded-xl border border-slate-100 card-hover">
+                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="material-symbols-outlined text-slate-400 !text-3xl">person</span>
+                    </div>
+                    <h4 class="text-sm font-bold">Navdeep C</h4>
+                    <p class="text-[10px] text-slate-400 mt-1">Dept. of ISE<br />1DS22IS092</p>
+                </div>
+                <div class="text-center p-6 rounded-xl border border-slate-100 card-hover">
+                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="material-symbols-outlined text-slate-400 !text-3xl">person</span>
+                    </div>
+                    <h4 class="text-sm font-bold">Nitinraj Gampa</h4>
+                    <p class="text-[10px] text-slate-400 mt-1">Dept. of ISE<br />1DS22IS100</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Footer -->
+<footer class="bg-slate-50 py-16 px-6 border-t border-slate-200">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+        <div class="col-span-1 md:col-span-2 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 flex items-center justify-center rounded bg-slate-900 text-white">
+                    <span class="material-symbols-outlined !text-xl">pulmonology</span>
+                </div>
+                <h2 class="font-display text-xl font-bold tracking-tight text-slate-900">PulseAI</h2>
+            </div>
+            <p class="max-w-sm text-slate-500 text-sm font-light">
+                A hybrid deep learning framework for ECG segmentation and cardiovascular disease detection.
+                Built at Dayananda Sagar College of Engineering, Bengaluru.
+            </p>
+        </div>
+        <div>
+            <h4 class="font-bold text-sm uppercase tracking-wider mb-6">Navigate</h4>
+            <ul class="space-y-3 text-sm text-slate-600 font-light">
+                <li><a class="hover:text-slate-900 transition-colors" href="/">Home</a></li>
+                <li><a class="hover:text-slate-900 transition-colors" href="/analyse">Analyze ECG</a></li>
+                <li><a class="hover:text-slate-900 transition-colors" href="/results">Results</a></li>
+                <li><a class="hover:text-slate-900 transition-colors" href="/about">About Project</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4 class="font-bold text-sm uppercase tracking-wider mb-6">Resources</h4>
+            <ul class="space-y-3 text-sm text-slate-600 font-light">
+                <li><a class="hover:text-slate-900 transition-colors" href="/static/researchpaper.pdf" download>Research
+                        Paper</a></li>
+                <li><a class="hover:text-slate-900 transition-colors" href="/about">Methodology</a></li>
+            </ul>
+        </div>
+    </div>
+    <div
+        class="max-w-7xl mx-auto mt-16 pt-8 border-t border-slate-200 text-center text-xs text-slate-400 font-bold uppercase tracking-widest">
+        <p>© 2026 PulseAI · Dayananda Sagar College of Engineering, Bengaluru</p>
+    </div>
+</footer>
+
+{% block extra_styles %}
+<style>
+    /* Morphing blob float animations */
+    .orb-1 {
+        animation: orbFloat1 8s ease-in-out infinite, morphBlob1 12s ease-in-out infinite;
+    }
+
+    .orb-2 {
+        animation: orbFloat2 9s ease-in-out infinite, morphBlob2 14s ease-in-out infinite;
+    }
+
+    .orb-3 {
+        animation: orbFloat3 7s ease-in-out infinite, morphBlob3 10s ease-in-out infinite;
+    }
+
+    .orb-4 {
+        animation: orbFloat4 10s ease-in-out infinite;
+    }
+
+    .orb-5 {
+        animation: orbFloat5 8s ease-in-out infinite;
+    }
+
+    .orb-6 {
+        animation: orbFloat6 6s ease-in-out infinite;
+    }
+
+    .orb-ring-1 {
+        animation: ringRotate1 20s linear infinite, orbFloat3 12s ease-in-out infinite;
+    }
+
+    .orb-ring-2 {
+        animation: ringRotate2 25s linear infinite, orbFloat5 10s ease-in-out infinite;
+    }
+
+    .orb-ring-3 {
+        animation: ringRotate1 30s linear infinite reverse;
+    }
+
+    @keyframes orbFloat1 {
+
+        0%,
+        100% {
+            transform: translateY(0) translateX(0) rotateX(0) rotateY(0);
+        }
+
+        25% {
+            transform: translateY(-20px) translateX(12px) rotateX(4deg) rotateY(-3deg);
+        }
+
+        50% {
+            transform: translateY(-10px) translateX(-8px) rotateX(-3deg) rotateY(4deg);
+        }
+
+        75% {
+            transform: translateY(-25px) translateX(5px) rotateX(3deg) rotateY(-2deg);
+        }
+    }
+
+    @keyframes orbFloat2 {
+
+        0%,
+        100% {
+            transform: translateY(0) translateX(0);
+        }
+
+        30% {
+            transform: translateY(-22px) translateX(-14px) rotateX(3deg);
+        }
+
+        60% {
+            transform: translateY(-6px) translateX(10px) rotateY(-3deg);
+        }
+    }
+
+    @keyframes orbFloat3 {
+
+        0%,
+        100% {
+            transform: translateY(0) translateX(0);
+        }
+
+        50% {
+            transform: translateY(-16px) translateX(14px);
+        }
+    }
+
+    @keyframes orbFloat4 {
+
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        35% {
+            transform: translateY(-14px) translateX(-8px);
+        }
+
+        70% {
+            transform: translateY(-22px) translateX(6px);
+        }
+    }
+
+    @keyframes orbFloat5 {
+
+        0%,
+        100% {
+            transform: translateY(0) translateX(0);
+        }
+
+        50% {
+            transform: translateY(-10px) translateX(-10px);
+        }
+    }
+
+    @keyframes orbFloat6 {
+
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-12px) translateX(6px);
+        }
+    }
+
+    @keyframes morphBlob1 {
+
+        0%,
+        100% {
+            border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
+        }
+
+        25% {
+            border-radius: 45% 55% 60% 40% / 55% 45% 50% 50%;
+        }
+
+        50% {
+            border-radius: 55% 45% 40% 60% / 45% 55% 55% 45%;
+        }
+
+        75% {
+            border-radius: 40% 60% 50% 50% / 60% 40% 45% 55%;
+        }
+    }
+
+    @keyframes morphBlob2 {
+
+        0%,
+        100% {
+            border-radius: 45% 55% 50% 50% / 55% 45% 55% 45%;
+        }
+
+        33% {
+            border-radius: 55% 45% 45% 55% / 45% 55% 50% 50%;
+        }
+
+        66% {
+            border-radius: 50% 50% 55% 45% / 50% 50% 45% 55%;
+        }
+    }
+
+    @keyframes morphBlob3 {
+
+        0%,
+        100% {
+            border-radius: 50% 50% 45% 55% / 55% 50% 50% 45%;
+        }
+
+        50% {
+            border-radius: 45% 55% 55% 45% / 45% 55% 45% 55%;
+        }
+    }
+
+    @keyframes ringRotate1 {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes ringRotate2 {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(-360deg);
+        }
+    }
+
+    @media (max-width: 480px) {
+
+        .orb-4,
+        .orb-5,
+        .orb-6,
+        .orb-ring-2,
+        .orb-ring-3 {
+            display: none;
+        }
+
+        .orb-1 {
+            width: 160px !important;
+            height: 160px !important;
+        }
+
+        .orb-2 {
+            width: 120px !important;
+            height: 120px !important;
+        }
+
+        .orb-3 {
+            width: 90px !important;
+            height: 90px !important;
+        }
+
+        #particleCanvas {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    (function () {
+        var scene = document.getElementById('heroScene');
+        if (!scene) return;
+
+        var orbs = scene.querySelectorAll('.orb');
+        var depths = [0.9, 0.7, 1.0, 0.5, 0.6, 0.3, 0.4, 0.5, 0.3];
+        var mouseX = 0, mouseY = 0, currentX = 0, currentY = 0, ticking = false;
+
+        document.addEventListener('mousemove', function (e) {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+            if (!ticking) { ticking = true; requestAnimationFrame(updateOrbs); }
+        });
+
+        function updateOrbs() {
+            currentX += (mouseX - currentX) * 0.06;
+            currentY += (mouseY - currentY) * 0.06;
+            for (var i = 0; i < orbs.length; i++) {
+                var d = depths[i] || 0.4;
+                var rY = currentX * 18 * d;
+                var rX = -currentY * 12 * d;
+                var tX = currentX * 30 * d;
+                var tY = currentY * 22 * d;
+                var s = 1 + Math.abs(currentX * currentY) * 0.04 * d;
+                orbs[i].style.transform = 'translateX(' + tX + 'px) translateY(' + tY + 'px) rotateX(' + rX + 'deg) rotateY(' + rY + 'deg) scale(' + s + ')';
+                orbs[i].style.animationPlayState = 'paused';
+            }
+            if (Math.abs(mouseX - currentX) > 0.001 || Math.abs(mouseY - currentY) > 0.001) {
+                requestAnimationFrame(updateOrbs);
+            } else {
+                ticking = false;
+                for (var j = 0; j < orbs.length; j++) {
+                    orbs[j].style.transform = '';
+                    orbs[j].style.animationPlayState = '';
+                }
+            }
+        }
+
+        if (window.DeviceOrientationEvent) {
+            window.addEventListener('deviceorientation', function (e) {
+                if (e.gamma === null) return;
+                mouseX = Math.max(-1, Math.min(1, e.gamma / 45));
+                mouseY = Math.max(-1, Math.min(1, (e.beta - 45) / 45));
+                if (!ticking) { ticking = true; requestAnimationFrame(updateOrbs); }
+            });
+        }
+
+        // Particle System
+        var canvas = document.getElementById('particleCanvas');
+        if (!canvas || window.innerWidth < 480) return;
+        var ctx = canvas.getContext('2d');
+        var W, H, particles = [];
+        var COLORS = ['99,202,220', '139,92,246', '251,146,60', '244,114,182'];
+
+        function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; }
+        resize();
+        window.addEventListener('resize', resize);
+
+        for (var k = 0; k < 35; k++) {
+            particles.push({
+                x: Math.random() * (W || 1000), y: Math.random() * (H || 800),
+                r: Math.random() * 2.5 + 1,
+                vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+                color: COLORS[Math.floor(Math.random() * COLORS.length)],
+                alpha: Math.random() * 0.25 + 0.08
+            });
+        }
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, W, H);
+            for (var i = 0; i < particles.length; i++) {
+                var p = particles[i];
+                p.x += p.vx + currentX * 0.3;
+                p.y += p.vy + currentY * 0.2;
+                if (p.x < -5) p.x = W + 5; if (p.x > W + 5) p.x = -5;
+                if (p.y < -5) p.y = H + 5; if (p.y > H + 5) p.y = -5;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(' + p.color + ',' + p.alpha + ')';
+                ctx.fill();
+            }
+            requestAnimationFrame(drawParticles);
+        }
+        drawParticles();
+    })();
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+
+    <!-- Page Title (Override in child templates) -->
+    <title>{% block title %}ECG Platform - Advancing Together{% endblock %}</title>
+
+    <!-- External Dependencies -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Eb+Garamond:wght@400;500;600;700&family=Public+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+
+    <!-- Tailwind Configuration -->
+    <script src="{{ url_for('static', filename='js/tailwind-config.js') }}"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/config.css') }}">
+
+    <!-- Page-specific styles -->
+    {% block extra_styles %}{% endblock %}
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-800 selection:bg-primary/30">
+    <!-- Page Content -->
+    {% block content %}{% endblock %}
+
+    <!-- Page-specific scripts -->
+    {% block extra_scripts %}{% endblock %}
+
+    <!-- Mobile Navigation -->
+    <div id="mobileOverlay" class="mobile-nav-overlay" onclick="closeMobileNav()"></div>
+    <div id="mobilePanel" class="mobile-nav-panel">
+        <button class="nav-close" onclick="closeMobileNav()">
+            <span class="material-symbols-outlined">close</span>
+        </button>
+        <a href="/" class="{% if request.path == '/' %}active{% endif %}">
+            <span class="material-symbols-outlined">home</span> Home
+        </a>
+        <a href="/analyse" class="{% if request.path == '/analyse' %}active{% endif %}">
+            <span class="material-symbols-outlined">monitoring</span> Analyze ECG
+        </a>
+        <a href="/results" class="{% if request.path == '/results' %}active{% endif %}">
+            <span class="material-symbols-outlined">lab_profile</span> Results
+        </a>
+        <a href="/about" class="{% if request.path == '/about' %}active{% endif %}">
+            <span class="material-symbols-outlined">info</span> About Project
+        </a>
+        {% if current_user %}
+        <a href="/profile" class="{% if request.path == '/profile' %}active{% endif %}">
+            <span class="material-symbols-outlined">person</span> Profile
+        </a>
+        <a href="/logout">
+            <span class="material-symbols-outlined">logout</span> Logout
+        </a>
+        {% else %}
+        <a href="/login" class="{% if request.path == '/login' %}active{% endif %}">
+            <span class="material-symbols-outlined">login</span> Login
+        </a>
+        {% endif %}
+        <div class="nav-cta">
+            <a href="/static/researchpaper.pdf" download class="!text-slate-400 !text-xs">
+                <span class="material-symbols-outlined">download</span> Download Paper
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Inject hamburger button into every header
+        document.addEventListener('DOMContentLoaded', function () {
+            const header = document.querySelector('header');
+            if (!header) return;
+
+            // Find the container div inside header
+            const container = header.querySelector('div') || header;
+
+            // Check if hamburger already exists
+            if (container.querySelector('.mobile-menu-btn')) return;
+
+            // Create hamburger button
+            const btn = document.createElement('button');
+            btn.className = 'mobile-menu-btn';
+            btn.setAttribute('aria-label', 'Open menu');
+            btn.innerHTML = '<span class="material-symbols-outlined">menu</span>';
+            btn.onclick = openMobileNav;
+
+            // Insert before the last child (the CTA button)
+            const cta = container.querySelector('a[href="/analyse"].btn');
+            if (cta && cta.parentNode === container) {
+                // On mobile, hide text in CTA, keep icon
+                const ctaText = cta.childNodes;
+                ctaText.forEach(n => {
+                    if (n.nodeType === 3 && n.textContent.trim()) {
+                        const span = document.createElement('span');
+                        span.className = 'header-cta-text';
+                        span.textContent = n.textContent;
+                        n.replaceWith(span);
+                    }
+                });
+                container.insertBefore(btn, cta);
+            } else {
+                container.appendChild(btn);
+            }
+        });
+
+        function openMobileNav() {
+            document.getElementById('mobileOverlay').classList.add('open');
+            // Small delay for animation
+            setTimeout(() => document.getElementById('mobilePanel').classList.add('open'), 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMobileNav() {
+            document.getElementById('mobilePanel').classList.remove('open');
+            setTimeout(() => {
+                document.getElementById('mobileOverlay').classList.remove('open');
+                document.body.style.overflow = '';
+            }, 300);
+        }
+    </script>
+</body>
+
+</html>

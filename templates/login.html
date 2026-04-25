@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Login - PulseAI{% endblock %}
+
+{% block extra_styles %}
+<style>
+
+/* ───────────────────────────── */
+/*        LOGIN CARD             */
+/* ───────────────────────────── */
+
+.login-card {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(32px);
+    -webkit-backdrop-filter: blur(32px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.06),
+        0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+/* ───────────────────────────── */
+/*        FORM FIELDS            */
+/* ───────────────────────────── */
+
+.field-group {
+    position: relative;
+}
+
+.field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #64748b;
+    margin-bottom: 6px;
+    padding-left: 2px;
+}
+
+.field-group .field-icon {
+    position: absolute;
+    left: 18px;
+    top: 46px;
+    color: #94a3b8;
+    font-size: 20px;
+    transition: all 0.25s ease;
+    pointer-events: none;
+}
+
+.field-input {
+    width: 100%;
+    height: 56px;
+    padding: 0 18px 0 54px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(226,232,240,0.9);
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(8px);
+    font-size: 15px;
+    font-weight: 500;
+    color: #0f172a;
+    transition: all 0.25s ease;
+    outline: none;
+}
+
+.field-input::placeholder {
+    color: #cbd5e1;
+}
+
+.field-input:hover {
+    background: rgba(255,255,255,0.9);
+    border-color: #cbd5e1;
+}
+
+.field-input:focus {
+    background: #ffffff;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37,99,235,0.12);
+}
+
+.field-group:focus-within .field-icon {
+    color: #2563eb;
+    transform: scale(1.05);
+}
+
+/* ───────────────────────────── */
+/*        SUBMIT BUTTON          */
+/* ───────────────────────────── */
+
+.login-btn {
+    width: 100%;
+    height: 56px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+    color: #fff;
+    font-weight: 600;
+    font-size: 15px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.35s ease;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18);
+    position: relative;
+    overflow: hidden;
+}
+
+.login-btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 120%;
+    height: 100%;
+    background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255,255,255,0.15),
+        transparent
+    );
+    transition: all 0.8s ease;
+}
+
+.login-btn:hover::after {
+    left: 120%;
+}
+
+.login-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+
+.login-btn:active {
+    transform: translateY(0);
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center bg-[#f7f7f7] px-4">
+
+    <div class="relative w-full max-w-md">
+        <div class="login-card rounded-3xl p-12 md:p-14">
+
+            <!-- Logo -->
+            <div class="flex items-center justify-center gap-3 mb-3">
+                <div class="w-12 h-12 flex items-center justify-center rounded-xl bg-slate-900 text-white shadow-lg">
+                    <span class="material-symbols-outlined text-2xl">pulmonology</span>
+                </div>
+                <h2 class="text-2xl font-bold tracking-tight text-slate-900">PulseAI</h2>
+            </div>
+
+            <p class="text-center text-sm text-slate-500 mb-10">
+                Sign in to access your ECG analysis history
+            </p>
+
+            {% if error %}
+            <div class="mb-6 flex items-center gap-2 bg-red-50 text-red-600 px-4 py-3 rounded-xl text-sm font-medium border border-red-100">
+                <span class="material-symbols-outlined text-lg">error</span>
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <!-- Form -->
+            <form method="POST" action="/login">
+                <div class="space-y-6">
+
+                    <!-- Name -->
+                    <div class="field-group">
+                        <label for="name" class="field-label">Full Name</label>
+                        <span class="material-symbols-outlined field-icon">person</span>
+                        <input type="text"
+                               name="name"
+                               id="name"
+                               class="field-input"
+                               placeholder="Enter your full name"
+                               required>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="field-group">
+                        <label for="email" class="field-label">Email Address</label>
+                        <span class="material-symbols-outlined field-icon">mail</span>
+                        <input type="email"
+                               name="email"
+                               id="email"
+                               class="field-input"
+                               placeholder="you@example.com"
+                               required>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="field-group">
+                        <label for="phone" class="field-label">Phone Number</label>
+                        <span class="material-symbols-outlined field-icon">phone</span>
+                        <input type="tel"
+                               name="phone"
+                               id="phone"
+                               class="field-input"
+                               placeholder="+91 00000 00000"
+                               required>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="login-btn">
+                        <span class="material-symbols-outlined text-xl">login</span>
+                        Enter PulseAI
+                    </button>
+
+                </div>
+            </form>
+
+            <!-- Footer -->
+            <div class="mt-8 text-center">
+                <a href="/" class="text-sm text-slate-500 hover:text-slate-900 transition-colors inline-flex items-center gap-1">
+                    <span class="material-symbols-outlined text-base">arrow_back</span>
+                    Back to Home
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
